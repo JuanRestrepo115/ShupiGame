@@ -1,5 +1,5 @@
 /**
- * Representa a un competidor/jugador dentro de una sala de Shupi Duel.
+ * Represents a competitor/player inside a Shupi Duel room.
  */
 export interface Player {
   id: string;
@@ -11,13 +11,13 @@ export interface Player {
 }
 
 /**
- * Crea un jugador nuevo con valores iniciales por defecto.
+ * Creates a new player with default starting values.
  */
 export function createPlayer(
   id: string,
   name: string,
   icon = "🥊",
-  initialChips = 1000
+  initialChips = 0
 ): Player {
   return {
     id,

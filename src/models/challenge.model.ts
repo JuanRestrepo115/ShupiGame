@@ -1,7 +1,7 @@
 /**
- * Representa un reto físico 1v1 en Shupi Duel.
- * `chips` es la apuesta base que pone cada uno de los dos competidores al iniciar.
- * Las apuestas del pool de los espectadores se manejan por aparte.
+ * Represents a 1v1 physical challenge in Shupi Duel.
+ * `chips` is the base stake each of the two competitors puts up when starting.
+ * Spectator pool bets are handled separately.
  */
 export interface Challenge {
   id: string;
@@ -12,7 +12,7 @@ export interface Challenge {
 }
 
 /**
- * Crea un reto nuevo con sus datos principales.
+ * Creates a new challenge with its core details.
  */
 export function createChallenge(
   id: string,

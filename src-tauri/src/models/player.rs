@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// Representa a un competidor/jugador dentro de una sala de Shupi Duel.
+/// Represents a competitor/player inside a Shupi Duel room.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Player {
     pub id: String,
