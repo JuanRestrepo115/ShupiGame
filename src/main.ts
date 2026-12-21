@@ -1,9 +1,14 @@
-import type { Player } from "./models";
+import type { Player, Room } from "./models";
 import { HomePresenter } from "./presenters/home.presenter";
+import { LobbyPresenter } from "./presenters/lobby.presenter";
+import { ModeSelectPresenter } from "./presenters/mode-select.presenter";
 import { RegisterPresenter } from "./presenters/register.presenter";
 import { WelcomePresenter } from "./presenters/welcome.presenter";
 import { PlayerService } from "./services/player.service";
+import { RoomService } from "./services/room.service";
 import { HomeView } from "./views/home.view";
+import { LobbyView } from "./views/lobby.view";
+import { ModeSelectView } from "./views/mode-select.view";
 import { RegisterView } from "./views/register.view";
 import { WelcomeView } from "./views/welcome.view";
 
@@ -17,6 +22,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   const playerService = new PlayerService();
+  const roomService = new RoomService();
 
   const showRegister = (): void => {
     const registerView = new RegisterView(appContainer);
@@ -28,14 +34,49 @@ window.addEventListener("DOMContentLoaded", () => {
     registerPresenter.init();
   };
 
+  const showLobby = (room: Room, player: Player): void => {
+    const lobbyView = new LobbyView(appContainer);
+    const lobbyPresenter = new LobbyPresenter(lobbyView, room, player, roomService, {
+      onLeave: () => showHome(player),
+      onStartMatch: (activeRoom) => {
+        console.log("Match starting with players:", activeRoom.players.length);
+      },
+    });
+    void lobbyPresenter.init();
+  };
+
+  const showModeSelect = (player: Player): void => {
+    const modeSelectView = new ModeSelectView(appContainer);
+    const modeSelectPresenter = new ModeSelectPresenter(modeSelectView, {
+      onSelectMode: async (mode) => {
+        if (mode !== "normal") {
+          modeSelectView.showError("Por el momento solo está disponible el modo Normal.");
+          return;
+        }
+
+        try {
+          const room = await roomService.createRoom(player, mode);
+          showLobby(room, player);
+        } catch (err) {
+          modeSelectView.showError(String(err));
+        }
+      },
+      onBack: () => showHome(player),
+    });
+    modeSelectPresenter.init();
+  };
+
   const showHome = (player: Player): void => {
     const homeView = new HomeView(appContainer);
     const homePresenter = new HomePresenter(homeView, player, playerService, {
-      onCreateMatch: (currentPlayer) => {
-        console.log("Create Match requested by:", currentPlayer.name);
-      },
-      onJoinMatch: (currentPlayer, roomCode) => {
-        console.log("Join Match requested:", currentPlayer.name, "->", roomCode);
+      onCreateMatch: (currentPlayer) => showModeSelect(currentPlayer),
+      onJoinMatch: async (currentPlayer, roomCode) => {
+        try {
+          const room = await roomService.joinRoom(currentPlayer, roomCode);
+          showLobby(room, currentPlayer);
+        } catch (err) {
+          homeView.showError(String(err));
+        }
       },
       onResetProfile: () => showRegister(),
       onOpenSettings: () => {

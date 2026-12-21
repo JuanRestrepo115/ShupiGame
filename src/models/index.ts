@@ -6,3 +6,9 @@ export {
   calculatePoolSummary,
 } from "./bet.model";
 export { type Duel, type DuelStatus, createDuel } from "./duel.model";
+export {
+  type GameMode,
+  type GameModeOption,
+  GAME_MODE_OPTIONS,
+} from "./game-mode.model";
+export { type Room } from "./room.model";

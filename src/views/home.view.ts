@@ -91,6 +91,8 @@ export class HomeView {
             </button>
           </nav>
         </aside>
+
+        <span class="app-version">v.Alpha.0.1</span>
       </section>
     `;
 
