@@ -19,3 +19,11 @@ export {
   generateMathProblem,
   resolveDuelPayouts,
 } from "./math-duel.model";
+export {
+  type ChallengeKind,
+  MEMORY_SEQUENCE_LENGTH,
+  MEMORY_REVEAL_SECONDS,
+  generateMemorySequence,
+  scoreMemorySequence,
+  pickRandomChallenge,
+} from "./challenges.model";

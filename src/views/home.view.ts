@@ -7,6 +7,7 @@ export class HomeView {
   private container: HTMLElement;
   private createBtn: HTMLButtonElement | null = null;
   private joinForm: HTMLFormElement | null = null;
+  private joinQrBtn: HTMLButtonElement | null = null;
   private codeInput: HTMLInputElement | null = null;
   private switchBtn: HTMLButtonElement | null = null;
   private menuBtn: HTMLButtonElement | null = null;
@@ -60,7 +61,7 @@ export class HomeView {
 
           <form id="join-form" class="card action-card" novalidate>
             <h3 class="action-title">Unirse a una Partida</h3>
-            <p class="action-desc">Ingresa el código de sala que compartió el anfitrión.</p>
+            <p class="action-desc">Ingresa el código de sala que compartió el líder.</p>
             <input
               id="room-code"
               class="text-input code-input"
@@ -73,6 +74,9 @@ export class HomeView {
             <p id="home-error" class="error-text" hidden></p>
             <button type="submit" class="btn-secondary">
               Unirse a Partida
+            </button>
+            <button id="btn-join-qr" class="btn-ghost btn-qr" type="button">
+              📷 Unirse a partida con QR
             </button>
           </form>
         </div>
@@ -96,6 +100,7 @@ export class HomeView {
 
     this.createBtn = this.container.querySelector<HTMLButtonElement>("#btn-create-match");
     this.joinForm = this.container.querySelector<HTMLFormElement>("#join-form");
+    this.joinQrBtn = this.container.querySelector<HTMLButtonElement>("#btn-join-qr");
     this.codeInput = this.container.querySelector<HTMLInputElement>("#room-code");
     this.switchBtn = this.container.querySelector<HTMLButtonElement>("#btn-switch-profile");
     this.menuBtn = this.container.querySelector<HTMLButtonElement>("#btn-menu");
@@ -126,6 +131,13 @@ export class HomeView {
       const code = this.codeInput?.value ?? "";
       handler(code);
     });
+  }
+
+  /**
+   * Registers a handler when the user clicks Join Match with QR.
+   */
+  onJoinQrClick(handler: () => void): void {
+    this.joinQrBtn?.addEventListener("click", handler);
   }
 
   /**

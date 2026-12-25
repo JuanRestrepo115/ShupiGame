@@ -87,6 +87,9 @@ window.addEventListener("DOMContentLoaded", () => {
           homeView.showError(String(err));
         }
       },
+      onJoinWithQr: () => {
+        homeView.showError("Escáner QR de cámara listo para integrarse en Android.");
+      },
       onResetProfile: () => showRegister(),
       onOpenSettings: () => {
         console.log("Configuración abierta (próxima vista)");

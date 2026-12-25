@@ -29,7 +29,7 @@ export class LobbyView {
           <li class="lobby-player-item">
             <span class="lobby-player-icon">${p.icon}</span>
             <span class="lobby-player-name">${this.escapeHtml(p.name)}</span>
-            ${isRoomHost ? '<span class="badge badge-host">Anfitrión</span>' : ""}
+            ${isRoomHost ? '<span class="badge badge-host">Líder</span>' : ""}
             ${isMe ? '<span class="badge badge-you">Tú</span>' : ""}
           </li>
         `;
@@ -78,7 +78,7 @@ export class LobbyView {
                     : "Iniciar Partida"
                 }
               </button>`
-            : `<p class="waiting-hint">Esperando a que el anfitrión inicie la partida...</p>`
+            : `<p class="waiting-hint">Esperando a que el líder inicie la partida...</p>`
         }
       </section>
     `;

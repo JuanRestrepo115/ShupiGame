@@ -5,6 +5,7 @@ import { HomeView } from "../views/home.view";
 export interface HomeActions {
   onCreateMatch: (player: Player) => void;
   onJoinMatch: (player: Player, roomCode: string) => void;
+  onJoinWithQr: (player: Player) => void;
   onResetProfile: () => void;
   onOpenSettings: () => void;
 }
@@ -47,6 +48,10 @@ export class HomePresenter {
         return;
       }
       this.actions.onJoinMatch(this.player, trimmed);
+    });
+
+    this.view.onJoinQrClick(() => {
+      this.actions.onJoinWithQr(this.player);
     });
 
     this.view.onSwitchProfile(() => {
