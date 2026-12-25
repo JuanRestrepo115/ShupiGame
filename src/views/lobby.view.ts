@@ -1,3 +1,4 @@
+import QRCode from "qrcode";
 import type { Room } from "../models";
 
 /**
@@ -7,6 +8,7 @@ export class LobbyView {
   private container: HTMLElement;
   private leaveBtn: HTMLButtonElement | null = null;
   private copyBtn: HTMLButtonElement | null = null;
+  private addBotBtn: HTMLButtonElement | null = null;
   private startDuelBtn: HTMLButtonElement | null = null;
 
   constructor(container: HTMLElement) {
@@ -44,14 +46,14 @@ export class LobbyView {
         </div>
 
         <div class="card room-code-card">
-          <span class="room-code-label">Código de Sala</span>
+          <span class="room-code-label">Escanea para unirte</span>
+          <canvas id="room-qr" class="room-qr-canvas" aria-label="Código QR de la sala"></canvas>
           <div class="room-code-row">
             <strong class="room-code-value">${room.code}</strong>
             <button id="btn-copy-code" class="btn-ghost" type="button">
               Copiar
             </button>
           </div>
-          <p class="room-address-hint">IP local: ${room.hostAddress}</p>
         </div>
 
         <div class="card lobby-players-card">
@@ -66,12 +68,13 @@ export class LobbyView {
 
         ${
           isHost
-            ? `<button id="btn-start-duel" class="btn-primary" type="button" ${
-                room.players.length < 2 ? "disabled" : ""
+            ? `<button id="btn-add-bot" type="button">Añadir bot</button>
+              <button id="btn-start-duel" class="btn-primary" type="button" ${
+                room.players.length < 3 ? "disabled" : ""
               }>
                 ${
-                  room.players.length < 2
-                    ? "Esperando más jugadores..."
+                  room.players.length < 3
+                    ? "Se necesitan 3 o más jugadores..."
                     : "Iniciar Partida"
                 }
               </button>`
@@ -82,7 +85,20 @@ export class LobbyView {
 
     this.leaveBtn = this.container.querySelector<HTMLButtonElement>("#btn-leave-room");
     this.copyBtn = this.container.querySelector<HTMLButtonElement>("#btn-copy-code");
+    this.addBotBtn = this.container.querySelector<HTMLButtonElement>("#btn-add-bot");
     this.startDuelBtn = this.container.querySelector<HTMLButtonElement>("#btn-start-duel");
+
+    const qrCanvas = this.container.querySelector<HTMLCanvasElement>("#room-qr");
+    if (qrCanvas) {
+      void QRCode.toCanvas(qrCanvas, room.code, {
+        width: 180,
+        margin: 2,
+        color: {
+          dark: "#0b0f19",
+          light: "#ffffff",
+        },
+      });
+    }
 
     this.copyBtn?.addEventListener("click", async () => {
       try {
@@ -104,6 +120,13 @@ export class LobbyView {
    */
   onLeaveClick(handler: () => void): void {
     this.leaveBtn?.addEventListener("click", handler);
+  }
+
+  /**
+   * Registers a handler when the host clicks Add Bot.
+   */
+  onAddBotClick(handler: () => void): void {
+    this.addBotBtn?.addEventListener("click", handler);
   }
 
   /**

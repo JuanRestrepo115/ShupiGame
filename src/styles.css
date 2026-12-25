@@ -182,9 +182,8 @@ body,
 }
 
 .code-input {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -535,6 +534,12 @@ body,
   color: #94a3b8;
 }
 
+.room-qr-canvas {
+  border-radius: 14px;
+  background: #ffffff;
+  margin: 0.35rem 0;
+}
+
 .room-code-row {
   display: flex;
   align-items: center;
@@ -542,10 +547,11 @@ body,
 }
 
 .room-code-value {
-  font-size: 1.85rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: #ffffff;
+  word-break: break-all;
 }
 
 .room-address-hint {
@@ -625,4 +631,156 @@ body,
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Match / math_duel Screen */
+.scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.score-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.8rem;
+}
+
+.score-name {
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.score-coins {
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.duel-vs-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  text-align: center;
+}
+
+.duelist {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.duelist-icon {
+  font-size: 2rem;
+}
+
+.duelist-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.duelist-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #a78bfa;
+}
+
+.vs-label {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #f472b6;
+}
+
+.pool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pool-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+}
+
+.pool-odds {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.bet-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.bet-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.7);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.math-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+
+.math-expression {
+  font-size: 2.3rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.answer-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: center;
+}
+
+.result-icon {
+  font-size: 2.6rem;
+}
+
+.result-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.result-desc,
+.result-answer,
+.result-pot {
+  font-size: 0.9rem;
+  color: #cbd5e1;
 }

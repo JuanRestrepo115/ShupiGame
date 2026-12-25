@@ -12,3 +12,10 @@ export {
   GAME_MODE_OPTIONS,
 } from "./game-mode.model";
 export { type Room } from "./room.model";
+export {
+  type MathProblem,
+  INITIAL_MATCH_CHIPS,
+  MATH_DUEL_STAKE,
+  generateMathProblem,
+  resolveDuelPayouts,
+} from "./math-duel.model";

@@ -1,15 +1,16 @@
-use futures_util::{SinkExt, StreamExt};
+use iroh::endpoint::presets;
+use iroh::{Endpoint, EndpointId};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::oneshot;
-use tokio_tungstenite::connect_async;
-use tokio_tungstenite::tungstenite::Message;
 
 use crate::models::{Player, Room};
 use crate::network::server::ClientPacket;
+use crate::network::{read_frame, write_frame, ALPN};
 
-/// Handle to disconnect an active WebSocket client session.
+/// Handle to disconnect an active Iroh client session.
 pub struct ClientHandle {
     disconnect_tx: Option<oneshot::Sender<()>>,
+    endpoint: Endpoint,
 }
 
 impl ClientHandle {
@@ -17,42 +18,45 @@ impl ClientHandle {
         if let Some(tx) = self.disconnect_tx.take() {
             let _ = tx.send(());
         }
+        let endpoint = self.endpoint.clone();
+        tauri::async_runtime::spawn(async move {
+            endpoint.close().await;
+        });
     }
 }
 
-/// Connects to a host WebSocket room, sends the local player, and streams Room updates.
+/// Connects to an Iroh P2P host using its room code (EndpointId) and streams Room updates.
 pub async fn connect_to_host(
     app: AppHandle,
-    host_address: String,
+    host_code: String,
     player: Player,
 ) -> Result<(Room, ClientHandle), String> {
-    let url = format!("ws://{}/ws", host_address);
-    let (ws_stream, _) = connect_async(&url)
+    let trimmed = host_code.trim();
+    let host_id: EndpointId = trimmed
+        .parse()
+        .map_err(|_| "Código de sala Iroh inválido. Verifica que esté completo.".to_string())?;
+
+    let endpoint = Endpoint::builder(presets::N0)
+        .bind()
         .await
-        .map_err(|e| format!("No se pudo conectar a {}: {}", host_address, e))?;
+        .map_err(|e| format!("No se pudo iniciar Iroh P2P: {}", e))?;
 
-    let (mut write, mut read) = ws_stream.split();
+    let conn = tokio::time::timeout(
+        std::time::Duration::from_secs(15),
+        endpoint.connect(host_id, ALPN),
+    )
+    .await
+    .map_err(|_| "Tiempo de espera agotado al conectar con el anfitrión.".to_string())?
+    .map_err(|e| format!("No se pudo conectar por P2P: {}", e))?;
 
-    let join_packet = ClientPacket::Join { player };
-    let payload = serde_json::to_string(&join_packet).map_err(|e| e.to_string())?;
-    write
-        .send(Message::Text(payload.into()))
+    let (mut send, mut recv) = conn
+        .open_bi()
         .await
-        .map_err(|e| format!("Error enviando datos al anfitrión: {}", e))?;
+        .map_err(|e| format!("Error abriendo canal P2P: {}", e))?;
 
-    // Wait for the initial Room snapshot from the host.
-    let initial_room = loop {
-        match read.next().await {
-            Some(Ok(Message::Text(text))) => {
-                if let Ok(room) = serde_json::from_str::<Room>(&text) {
-                    break room;
-                }
-            }
-            Some(Ok(_)) => continue,
-            Some(Err(e)) => return Err(format!("Error leyendo respuesta del anfitrión: {}", e)),
-            None => return Err("El anfitrión cerró la conexión.".to_string()),
-        }
-    };
+    write_frame(&mut send, &ClientPacket::Join { player }).await?;
+
+    let initial_room: Room = read_frame(&mut recv).await?;
 
     let (disconnect_tx, mut disconnect_rx) = oneshot::channel::<()>();
 
@@ -60,19 +64,15 @@ pub async fn connect_to_host(
         loop {
             tokio::select! {
                 _ = &mut disconnect_rx => {
-                    let _ = write.close().await;
+                    conn.close(0u32.into(), b"leave");
                     break;
                 }
-                next_msg = read.next() => {
-                    match next_msg {
-                        Some(Ok(Message::Text(text))) => {
-                            if let Ok(room) = serde_json::from_str::<Room>(&text) {
-                                let _ = app.emit("room-updated", &room);
-                            }
+                result = read_frame::<Room>(&mut recv) => {
+                    match result {
+                        Ok(room) => {
+                            let _ = app.emit("room-updated", &room);
                         }
-                        Some(Ok(Message::Close(_))) | None => break,
-                        Some(Ok(_)) => {}
-                        Some(Err(_)) => break,
+                        Err(_) => break,
                     }
                 }
             }
@@ -83,6 +83,7 @@ pub async fn connect_to_host(
         initial_room,
         ClientHandle {
             disconnect_tx: Some(disconnect_tx),
+            endpoint,
         },
     ))
 }

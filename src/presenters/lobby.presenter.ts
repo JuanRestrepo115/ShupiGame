@@ -53,7 +53,12 @@ export class LobbyPresenter {
       this.actions.onLeave();
     });
 
+    this.view.onAddBotClick(() => {
+      void this.roomService.addBot();
+    });
+
     this.view.onStartMatchClick(() => {
+      if (this.room.players.length < 3) return;
       this.actions.onStartMatch(this.room);
     });
   }

@@ -34,6 +34,13 @@ export class RoomService {
   }
 
   /**
+   * Adds a test bot to the currently hosted room.
+   */
+  async addBot(): Promise<Room> {
+    return invoke<Room>("add_bot");
+  }
+
+  /**
    * Subscribes to real-time Room updates emitted by the Rust backend.
    */
   onRoomUpdated(handler: (room: Room) => void): Promise<UnlistenFn> {

@@ -41,7 +41,7 @@ export class HomePresenter {
     });
 
     this.view.onJoinMatch((code) => {
-      const trimmed = code.trim().toUpperCase();
+      const trimmed = code.trim();
       if (trimmed.length === 0) {
         this.view.showError("Ingresa un código de sala válido.");
         return;

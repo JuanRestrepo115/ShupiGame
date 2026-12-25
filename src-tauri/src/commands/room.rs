@@ -5,10 +5,9 @@ use tokio::sync::Mutex;
 
 use crate::models::{Player, Room};
 use crate::network::client::{connect_to_host, ClientHandle};
-use crate::network::decode_room_target;
 use crate::network::server::{start_host_server, HostHandle};
 
-/// Holds the active host server or client connection for this device.
+/// Holds the active Iroh host endpoint or client connection for this device.
 #[derive(Default)]
 pub struct NetworkState {
     host: Arc<Mutex<Option<HostHandle>>>,
@@ -26,7 +25,7 @@ impl NetworkState {
     }
 }
 
-/// Starts a local Wi-Fi room on this device and returns the initial Room state.
+/// Starts an Iroh P2P room on this device and returns the initial Room state.
 #[tauri::command]
 pub async fn create_room(
     app: AppHandle,
@@ -45,7 +44,7 @@ pub async fn create_room(
     Ok(room)
 }
 
-/// Connects to an existing local Wi-Fi room using a room code or IP address.
+/// Connects to an existing Iroh P2P room using the host's room code.
 #[tauri::command]
 pub async fn join_room(
     app: AppHandle,
@@ -53,10 +52,9 @@ pub async fn join_room(
     player: Player,
     code_or_addr: String,
 ) -> Result<Room, String> {
-    let target_addr = decode_room_target(&code_or_addr)?;
     state.stop_all().await;
 
-    let (room, handle) = connect_to_host(app, target_addr, player).await?;
+    let (room, handle) = connect_to_host(app, code_or_addr, player).await?;
     *state.client.lock().await = Some(handle);
     Ok(room)
 }
@@ -66,4 +64,14 @@ pub async fn join_room(
 pub async fn leave_room(state: State<'_, NetworkState>) -> Result<(), String> {
     state.stop_all().await;
     Ok(())
+}
+
+/// Adds a test bot to the currently hosted room.
+#[tauri::command]
+pub async fn add_bot(state: State<'_, NetworkState>) -> Result<Room, String> {
+    let guard = state.host.lock().await;
+    let Some(handle) = guard.as_ref() else {
+        return Err("Solo el anfitrión puede añadir bots.".to_string());
+    };
+    Ok(handle.add_bot().await)
 }

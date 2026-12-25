@@ -65,8 +65,8 @@ export class HomeView {
               id="room-code"
               class="text-input code-input"
               type="text"
-              maxlength="12"
-              placeholder="Código (ej. A4F9)"
+              maxlength="128"
+              placeholder="Pega el código de sala"
               autocomplete="off"
               required
             />
@@ -91,8 +91,6 @@ export class HomeView {
             </button>
           </nav>
         </aside>
-
-        <span class="app-version">v.Alpha.0.1</span>
       </section>
     `;
 

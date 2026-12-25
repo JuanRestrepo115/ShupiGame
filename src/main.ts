@@ -1,6 +1,7 @@
 import type { Player, Room } from "./models";
 import { HomePresenter } from "./presenters/home.presenter";
 import { LobbyPresenter } from "./presenters/lobby.presenter";
+import { MatchPresenter } from "./presenters/match.presenter";
 import { ModeSelectPresenter } from "./presenters/mode-select.presenter";
 import { RegisterPresenter } from "./presenters/register.presenter";
 import { WelcomePresenter } from "./presenters/welcome.presenter";
@@ -8,6 +9,7 @@ import { PlayerService } from "./services/player.service";
 import { RoomService } from "./services/room.service";
 import { HomeView } from "./views/home.view";
 import { LobbyView } from "./views/lobby.view";
+import { MatchView } from "./views/match.view";
 import { ModeSelectView } from "./views/mode-select.view";
 import { RegisterView } from "./views/register.view";
 import { WelcomeView } from "./views/welcome.view";
@@ -34,13 +36,20 @@ window.addEventListener("DOMContentLoaded", () => {
     registerPresenter.init();
   };
 
+  const showMatch = (room: Room, player: Player): void => {
+    const matchView = new MatchView(appContainer);
+    const matchPresenter = new MatchPresenter(matchView, room, player.id, () => {
+      void roomService.leaveRoom();
+      showHome(player);
+    });
+    matchPresenter.init();
+  };
+
   const showLobby = (room: Room, player: Player): void => {
     const lobbyView = new LobbyView(appContainer);
     const lobbyPresenter = new LobbyPresenter(lobbyView, room, player, roomService, {
       onLeave: () => showHome(player),
-      onStartMatch: (activeRoom) => {
-        console.log("Match starting with players:", activeRoom.players.length);
-      },
+      onStartMatch: (activeRoom) => showMatch(activeRoom, player),
     });
     void lobbyPresenter.init();
   };

@@ -2,7 +2,9 @@ use serde::{Deserialize, Serialize};
 
 use super::Player;
 
-/// Represents an active local Wi-Fi match room.
+pub const INITIAL_MATCH_CHIPS: u32 = 10;
+
+/// Represents an active local P2P match room.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Room {
@@ -14,14 +16,21 @@ pub struct Room {
 }
 
 impl Room {
-    pub fn new(code: String, host: Player, host_address: String, mode: String) -> Self {
+    pub fn new(code: String, mut host: Player, host_address: String, mode: String) -> Self {
+        host.chips = INITIAL_MATCH_CHIPS;
         let host_id = host.id.clone();
+        let test_bot = Player::new(
+            "bot-test".to_string(),
+            "Bot Prueba".to_string(),
+            "🤖".to_string(),
+            INITIAL_MATCH_CHIPS,
+        );
         Self {
             code,
             host_id,
             host_address,
             mode,
-            players: vec![host],
+            players: vec![host, test_bot],
         }
     }
 }
